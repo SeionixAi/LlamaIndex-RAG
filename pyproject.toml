@@ -1,0 +1,17 @@
+[project]
+name = "llama-index"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "faiss-cpu>=1.16.1",
+    "ipykernel>=7.4.0",
+    "llama-index-core>=0.14.26",
+    "llama-index-embeddings-huggingface>=0.9.0",
+    "llama-index-llms-ollama>=0.12.0",
+    "llama-index-vector-stores-faiss>=0.8.0",
+    "llama-index-vector-stores-pinecone>=0.10.0",
+    "pinecone>=7,<10",
+    "pypdf>=7.3.1",
+    "python-dotenv>=1.2.4",
+    "sentence-transformers>=6.3.0",
+]

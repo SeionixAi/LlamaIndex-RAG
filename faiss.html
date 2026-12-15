@@ -1,0 +1,910 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAISS with LlamaIndex - Complete Guide</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6fa;
+    color: #202b3c;
+    line-height: 1.7;
+}
+
+header {
+    background: #172c50;
+    color: white;
+    padding: 45px 20px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+
+header p {
+    color: #d9e5fa;
+    font-size: 17px;
+}
+
+.container {
+    max-width: 1050px;
+    margin: 30px auto;
+    padding: 0 18px;
+}
+
+.section {
+    background: white;
+    padding: 25px;
+    margin-bottom: 22px;
+    border-radius: 12px;
+    border: 1px solid #e0e5ed;
+}
+
+h2 {
+    color: #2456b5;
+    font-size: 23px;
+    margin-bottom: 15px;
+}
+
+h3 {
+    color: #253b60;
+    margin: 20px 0 10px;
+}
+
+p {
+    margin-bottom: 12px;
+}
+
+ul, ol {
+    padding-left: 25px;
+    margin: 12px 0;
+}
+
+li {
+    margin-bottom: 8px;
+}
+
+code {
+    background: #edf1f7;
+    color: #bd354b;
+    padding: 3px 6px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+}
+
+pre {
+    background: #101c2e;
+    color: #e7edf7;
+    padding: 20px;
+    border-radius: 9px;
+    overflow-x: auto;
+    margin: 15px 0;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+}
+
+.info {
+    background: #edf4ff;
+    border-left: 4px solid #2861cf;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 5px;
+}
+
+.warning {
+    background: #fff7e8;
+    border-left: 4px solid #d99b26;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 5px;
+}
+
+.success {
+    background: #eaf8ef;
+    border-left: 4px solid #23965c;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 5px;
+}
+
+.diagram {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 20px 5px;
+    background: #f5f8fd;
+    border-radius: 10px;
+    margin: 18px 0;
+}
+
+.node {
+    background: white;
+    border: 2px solid #3670ce;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    font-weight: bold;
+    min-width: 125px;
+}
+
+.arrow {
+    font-size: 23px;
+    color: #2456b5;
+    font-weight: bold;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+}
+
+th, td {
+    border: 1px solid #dce2eb;
+    padding: 12px;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background: #eaf0fa;
+    color: #203b69;
+}
+
+tr:nth-child(even) {
+    background: #f8faff;
+}
+
+.badge {
+    display: inline-block;
+    background: #e8f0ff;
+    color: #2456b5;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #68758a;
+}
+
+@media(max-width:650px) {
+    header h1 {
+        font-size: 26px;
+    }
+
+    .section {
+        padding: 18px;
+    }
+
+    table {
+        font-size: 13px;
+    }
+
+    th, td {
+        padding: 8px;
+    }
+
+    .diagram {
+        flex-direction: column;
+    }
+
+    .arrow {
+        transform: rotate(90deg);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>FAISS with LlamaIndex</h1>
+    <p>Understanding Vector Search, RAG Integration and FAISS vs ChromaDB</p>
+</header>
+
+<div class="container">
+
+<!-- SECTION 1 -->
+
+<div class="section">
+
+<h2>1. What is FAISS?</h2>
+
+<p>
+<strong>FAISS</strong> stands for
+<strong>Facebook AI Similarity Search</strong>.
+It is an open-source library developed by Meta for efficient similarity searching and clustering of dense vectors.
+</p>
+
+<p>
+In AI applications, particularly Retrieval-Augmented Generation (RAG),
+we convert text into numerical representations called
+<strong>embeddings</strong>.
+</p>
+
+<p>
+FAISS helps us search through these embeddings and find the vectors
+that are most similar to a given query.
+</p>
+
+<div class="info">
+<strong>Simple example:</strong>
+
+<p>
+Imagine you have 1,000 PDF documents about Python, Machine Learning
+and Artificial Intelligence.
+</p>
+
+<p>
+A user asks: "What is supervised learning?"
+</p>
+
+<p>
+Instead of searching for the exact words, FAISS searches for
+document chunks whose embeddings are mathematically similar
+to the user's question.
+</p>
+
+<p>
+This helps retrieve relevant information even when the wording is different.
+</p>
+</div>
+
+<h3>What does FAISS actually do?</h3>
+
+<ul>
+<li>Stores and indexes numerical vectors.</li>
+<li>Performs similarity searches.</li>
+<li>Finds the nearest vectors to a query vector.</li>
+<li>Supports different indexing techniques.</li>
+<li>Can efficiently search large vector collections.</li>
+</ul>
+
+<div class="warning">
+<strong>Important:</strong> FAISS is primarily a vector similarity-search library.
+It is not a complete database system for managing documents,
+users and metadata.
+</div>
+
+</div>
+
+<!-- SECTION 2 -->
+
+<div class="section">
+
+<h2>2. What is a Vector Database?</h2>
+
+<p>
+A vector database stores and manages vector embeddings so that
+applications can retrieve information based on semantic similarity.
+</p>
+
+<h3>What is a vector?</h3>
+
+<p>
+A vector is simply a collection of numerical values.
+An embedding model converts text into these numerical values.
+</p>
+
+<pre>
+Text:
+"Machine Learning is a branch of AI."
+
+Embedding:
+
+[0.21, 0.45, 0.67, 0.12, 0.89, ...]
+</pre>
+
+<p>
+Each number represents a dimension in the embedding space.
+Together, these numbers represent the semantic information
+captured by the embedding model.
+</p>
+
+<div class="info">
+For example, an embedding model may generate a vector
+containing 384 dimensions. This means that each vector
+contains 384 numerical values.
+</div>
+
+<h3>Why do we need vector search?</h3>
+
+<p>
+Traditional keyword search looks for matching words.
+Vector search looks for semantic similarity.
+</p>
+
+<table>
+<tr>
+<th>Keyword Search</th>
+<th>Vector Search</th>
+</tr>
+<tr>
+<td>Searches for matching words.</td>
+<td>Searches for similar meanings.</td>
+</tr>
+<tr>
+<td>May miss information with different wording.</td>
+<td>Can retrieve relevant information despite different wording.</td>
+</tr>
+<tr>
+<td>Example: Search "car".</td>
+<td>May retrieve related content about automobiles.</td>
+</tr>
+</table>
+
+</div>
+
+<!-- SECTION 3 -->
+
+<div class="section">
+
+<h2>3. How FAISS works in a RAG application</h2>
+
+<p>
+Let's understand where FAISS fits into a typical RAG architecture.
+</p>
+
+<h3>Document Ingestion Process</h3>
+
+<div class="diagram">
+    <div class="node">PDF Documents</div>
+    <div class="arrow">→</div>
+    <div class="node">Text Splitting</div>
+    <div class="arrow">→</div>
+    <div class="node">Chunks</div>
+</div>
+
+<div class="diagram">
+    <div class="node">Chunks</div>
+    <div class="arrow">→</div>
+    <div class="node">Embedding Model</div>
+    <div class="arrow">→</div>
+    <div class="node">Vectors</div>
+</div>
+
+<div class="diagram">
+    <div class="node">Vectors</div>
+    <div class="arrow">→</div>
+    <div class="node">FAISS Index</div>
+</div>
+
+<h3>Query Process</h3>
+
+<div class="diagram">
+    <div class="node">User Question</div>
+    <div class="arrow">→</div>
+    <div class="node">Query Embedding</div>
+    <div class="arrow">→</div>
+    <div class="node">FAISS Search</div>
+</div>
+
+<div class="diagram">
+    <div class="node">Relevant Chunks</div>
+    <div class="arrow">→</div>
+    <div class="node">LLM</div>
+    <div class="arrow">→</div>
+    <div class="node">Final Answer</div>
+</div>
+
+<p>
+FAISS retrieves relevant document chunks.
+The LLM uses those retrieved chunks to generate an answer.
+</p>
+
+</div>
+
+<!-- SECTION 4 -->
+
+<div class="section">
+
+<h2>4. Understanding Your FAISS Code</h2>
+
+<p>
+Now let's understand each part of your implementation.
+</p>
+
+<h3>Step 1: Create FAISS Index</h3>
+
+<pre><code># Create FAISS index
+
+faiss_index = faiss.IndexFlatL2(384)</code></pre>
+
+<p><strong>Explanation:</strong></p>
+
+<ul>
+<li><code>faiss.IndexFlatL2()</code> creates a FAISS index.</li>
+<li><code>384</code> represents the dimension of each embedding vector.</li>
+<li><code>L2</code> represents Euclidean distance.</li>
+<li>It uses exact nearest-neighbour search.</li>
+</ul>
+
+<h3>What is Euclidean Distance (L2)?</h3>
+
+<p>
+Euclidean distance measures the straight-line distance
+between two vectors.
+</p>
+
+<p>
+When using L2 distance:
+</p>
+
+<ul>
+<li>Smaller distance means vectors are closer.</li>
+<li>Larger distance means vectors are farther apart.</li>
+</ul>
+
+<div class="info">
+<strong>Example:</strong>
+
+<p>
+Suppose FAISS compares a query vector with three stored vectors.
+</p>
+
+<table>
+<tr>
+<th>Vector</th>
+<th>L2 Distance</th>
+</tr>
+<tr>
+<td>Document A</td>
+<td>0.25</td>
+</tr>
+<tr>
+<td>Document B</td>
+<td>1.80</td>
+</tr>
+<tr>
+<td>Document C</td>
+<td>0.65</td>
+</tr>
+</table>
+
+<p>
+Document A is the closest vector because it has the smallest
+L2 distance.
+</p>
+</div>
+
+<div class="warning">
+<strong>Why 384?</strong>
+
+<p>
+The number 384 must match the output dimension of your embedding model.
+</p>
+
+<p>
+If your embedding model produces 768-dimensional vectors,
+you must use <code>faiss.IndexFlatL2(768)</code>.
+</p>
+</div>
+
+<h3>What is IndexFlatL2?</h3>
+
+<p>
+FAISS provides different index types.
+IndexFlatL2 is one of the simplest.
+</p>
+
+<ul>
+<li>Stores vectors in an index.</li>
+<li>Performs exact similarity search.</li>
+<li>Does not require training an approximate index.</li>
+<li>Can become slower as the number of vectors increases.</li>
+</ul>
+
+<div class="info">
+For beginners and small or moderate datasets,
+IndexFlatL2 is a good starting point.
+For larger datasets, evaluate other FAISS index types
+based on speed, memory and accuracy requirements.
+</div>
+
+<h3>Step 2: Connect FAISS with LlamaIndex</h3>
+
+<pre><code># Connect FAISS with LlamaIndex
+
+vector_store = FaissVectorStore(
+    faiss_index=faiss_index
+)</code></pre>
+
+<p><strong>Explanation:</strong></p>
+
+<ul>
+<li><code>FaissVectorStore</code> is the LlamaIndex integration for FAISS.</li>
+<li><code>faiss_index=faiss_index</code> passes our FAISS index into LlamaIndex.</li>
+<li><code>vector_store</code> becomes the vector store object used by LlamaIndex.</li>
+</ul>
+
+<p>
+FAISS performs the vector search, while LlamaIndex
+provides the interface to use it within a RAG application.
+</p>
+
+<h3>Step 3: Create Storage Context</h3>
+
+<pre><code># Create storage context
+
+storage_context = StorageContext.from_defaults(
+    vector_store=vector_store
+)</code></pre>
+
+<p><strong>Explanation:</strong></p>
+
+<ul>
+<li><code>StorageContext</code> manages the storage components used by LlamaIndex.</li>
+<li><code>from_defaults()</code> creates the storage context using the supplied vector store and default storage components.</li>
+<li><code>vector_store=vector_store</code> tells LlamaIndex to use our FAISS vector store.</li>
+</ul>
+
+<p>
+In simple terms, we are configuring LlamaIndex to store
+and retrieve vectors through FAISS.
+</p>
+
+<h3>Step 4: Create VectorStoreIndex</h3>
+
+<pre><code>index = VectorStoreIndex.from_documents(
+    chunks,
+    storage_context=storage_context,
+    embed_model=embed_model
+)</code></pre>
+
+<p><strong>Explanation:</strong></p>
+
+<ul>
+<li><code>VectorStoreIndex.from_documents()</code> creates a vector index from the supplied documents.</li>
+<li><code>chunks</code> contains the document chunks prepared earlier.</li>
+<li><code>storage_context</code> tells LlamaIndex where to store the vectors.</li>
+<li><code>embed_model</code> specifies the embedding model used to convert text into vectors.</li>
+</ul>
+
+<h3>What happens internally?</h3>
+
+<ol>
+<li>LlamaIndex receives the document chunks.</li>
+<li>The embedding model converts each chunk into a numerical vector.</li>
+<li>Each vector is added to the FAISS index.</li>
+<li>LlamaIndex maintains the document/node information required for retrieval.</li>
+<li>The index is ready to be used for vector retrieval.</li>
+</ol>
+
+<h3>Step 5: Print Success Message</h3>
+
+<pre><code>print("Documents stored in FAISS successfully!")</code></pre>
+
+<p>
+This simply prints a confirmation message in the terminal.
+It does not prove that the index has been saved permanently.
+</p>
+
+<div class="warning">
+<strong>Important: Persistence</strong>
+
+<p>
+Your current code creates an in-memory FAISS index.
+It does not explicitly save the index to disk.
+</p>
+
+<p>
+If you restart your application, you need to configure
+and test persistence and reload the index using the
+appropriate LlamaIndex and FAISS methods for your installed versions.
+</p>
+</div>
+
+</div>
+
+<!-- SECTION 5 -->
+
+<div class="section">
+
+<h2>5. When Should We Use FAISS?</h2>
+
+<p>
+FAISS is useful when your application needs efficient
+vector similarity search.
+</p>
+
+<h3>Common Use Cases</h3>
+
+<table>
+<tr>
+<th>Use Case</th>
+<th>How FAISS Helps</th>
+</tr>
+<tr>
+<td>RAG Applications</td>
+<td>Retrieves relevant chunks from documents.</td>
+</tr>
+<tr>
+<td>Semantic Search</td>
+<td>Finds information based on meaning rather than exact keywords.</td>
+</tr>
+<tr>
+<td>Recommendation Systems</td>
+<td>Finds similar products, users or content based on vectors.</td>
+</tr>
+<tr>
+<td>Image Search</td>
+<td>Finds visually similar images using image embeddings.</td>
+</tr>
+<tr>
+<td>Document Search</td>
+<td>Finds similar documents using their embeddings.</td>
+</tr>
+<tr>
+<td>Large Vector Collections</td>
+<td>Provides different indexing methods for efficient searching.</td>
+</tr>
+</table>
+
+<h3>When FAISS is a Good Choice</h3>
+
+<ul>
+<li>You want to build a local RAG application.</li>
+<li>You need control over vector indexing and similarity search.</li>
+<li>You want to experiment with different FAISS index types.</li>
+<li>You are comfortable managing document metadata and persistence separately.</li>
+</ul>
+
+</div>
+
+<!-- SECTION 6 -->
+
+<div class="section">
+
+<h2>6. FAISS vs ChromaDB</h2>
+
+<p>
+Both FAISS and ChromaDB can be used for vector retrieval
+in RAG applications. However, they have different purposes
+and capabilities.
+</p>
+
+<h3>What is ChromaDB?</h3>
+
+<p>
+<strong>ChromaDB</strong> is an open-source vector database
+designed for storing and retrieving embeddings along with
+their associated documents and metadata.
+</p>
+
+<p>
+It provides a higher-level database interface for
+building AI applications.
+</p>
+
+<h3>Comparison Table</h3>
+
+<table>
+<tr>
+<th>Feature</th>
+<th>FAISS</th>
+<th>ChromaDB</th>
+</tr>
+
+<tr>
+<td>Type</td>
+<td>Vector similarity-search library</td>
+<td>Vector database</td>
+</tr>
+
+<tr>
+<td>Vector Storage</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+
+<tr>
+<td>Similarity Search</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+
+<tr>
+<td>Document Management</td>
+<td>Requires additional application/framework management</td>
+<td>Built-in collection and record management</td>
+</tr>
+
+<tr>
+<td>Metadata Filtering</td>
+<td>Requires additional logic or integration</td>
+<td>Built-in metadata filtering</td>
+</tr>
+
+<tr>
+<td>Persistence</td>
+<td>Explicit index and application-level persistence</td>
+<td>Supports persistent local storage</td>
+</tr>
+
+<tr>
+<td>Ease of Use</td>
+<td>Requires more implementation responsibility</td>
+<td>Beginner-friendly database interface</td>
+</tr>
+
+<tr>
+<td>Index Control</td>
+<td>Extensive choice of index types and configurations</td>
+<td>Higher-level database interface</td>
+</tr>
+
+<tr>
+<td>Typical Usage</td>
+<td>Custom vector search and indexing</td>
+<td>RAG applications and document retrieval</td>
+</tr>
+
+</table>
+
+<h3>When Should We Choose FAISS?</h3>
+
+<div class="success">
+<strong>Choose FAISS when:</strong>
+
+<ul>
+<li>You mainly need vector similarity search.</li>
+<li>You want control over indexing techniques.</li>
+<li>You want to experiment with search performance.</li>
+<li>You are comfortable handling persistence and metadata separately.</li>
+</ul>
+</div>
+
+<h3>When Should We Choose ChromaDB?</h3>
+
+<div class="success">
+<strong>Choose ChromaDB when:</strong>
+
+<ul>
+<li>You want an easy-to-use vector database.</li>
+<li>You need document and metadata management.</li>
+<li>You want built-in metadata filtering.</li>
+<li>You want convenient local persistence.</li>
+<li>You are building a beginner-friendly RAG application.</li>
+</ul>
+</div>
+
+<div class="info">
+<strong>Simple way to remember:</strong>
+
+<p>
+FAISS = Specialised vector search library.
+</p>
+
+<p>
+ChromaDB = Vector database with document and metadata management.
+</p>
+
+<p>
+Neither is universally better. The choice depends on
+your application's requirements.
+</p>
+</div>
+
+</div>
+
+<!-- SECTION 7 -->
+
+<div class="section">
+
+<h2>7. FAISS vs ChromaDB: Which One Should You Learn First?</h2>
+
+<table>
+<tr>
+<th>Your Learning Goal</th>
+<th>Recommended Starting Point</th>
+</tr>
+
+<tr>
+<td>Understand vector similarity search</td>
+<td><span class="badge">FAISS</span></td>
+</tr>
+
+<tr>
+<td>Build a simple local RAG application</td>
+<td><span class="badge">ChromaDB</span></td>
+</tr>
+
+<tr>
+<td>Learn vector indexing techniques</td>
+<td><span class="badge">FAISS</span></td>
+</tr>
+
+<tr>
+<td>Work with document metadata and filters</td>
+<td><span class="badge">ChromaDB</span></td>
+</tr>
+
+<tr>
+<td>Build production retrieval infrastructure</td>
+<td>Evaluate both against your deployment requirements.</td>
+</tr>
+</table>
+
+</div>
+
+<!-- SECTION 8 -->
+
+<div class="section">
+
+<h2>8. Important Things to Remember</h2>
+
+<ul>
+<li>The embedding dimension must match the FAISS index dimension.</li>
+<li>Use the same embedding model and compatible settings for documents and queries.</li>
+<li>FAISS searches numerical vectors, not raw text.</li>
+<li>LlamaIndex connects the document and retrieval workflow to FAISS.</li>
+<li>IndexFlatL2 uses Euclidean distance.</li>
+<li>Smaller L2 distance indicates greater proximity.</li>
+<li>FAISS and ChromaDB are not identical types of software.</li>
+<li>Plan persistence separately when using an in-memory FAISS index.</li>
+</ul>
+
+</div>
+
+<!-- SECTION 9 -->
+
+<div class="section">
+
+<h2>9. Final Summary</h2>
+
+<p>
+In your implementation, you created a FAISS index with
+384 dimensions, connected it to LlamaIndex, configured
+a storage context and indexed your document chunks using
+an embedding model.
+</p>
+
+<p>
+FAISS is responsible for vector similarity search.
+LlamaIndex connects it to the RAG document ingestion
+and retrieval workflow.
+</p>
+
+<div class="success">
+<strong>Remember these three concepts:</strong>
+
+<ol>
+<li><strong>Embedding Model:</strong> Converts text into numerical vectors.</li>
+<li><strong>FAISS:</strong> Searches for similar vectors.</li>
+<li><strong>LlamaIndex:</strong> Connects document ingestion, storage and retrieval into a RAG workflow.</li>
+</ol>
+</div>
+
+</div>
+
+</div>
+
+<footer>
+FAISS + LlamaIndex | AI Engineering Learning Resource
+</footer>
+
+</body>
+</html>
